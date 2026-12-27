@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/kkye69/docvault/internal/vault"
 )
@@ -30,7 +31,12 @@ func (s *Server) Handler() http.Handler {
 
 // Listen 起服务。
 func (s *Server) Listen(addr string) error {
-	return http.ListenAndServe(addr, s.Handler())
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           s.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	return srv.ListenAndServe()
 }
 
 func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
